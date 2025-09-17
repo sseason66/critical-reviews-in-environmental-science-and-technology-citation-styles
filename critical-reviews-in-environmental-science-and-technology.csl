@@ -1,22 +1,24 @@
-<?xml version="1.0" encoding="utf-8"?>
-<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" page-range-format="expanded">
+# Write a simplified, validator-friendly CSL file for CRST (APA-derived with publisher place for books)
+csl_text = """<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US" page-range-format="expanded">
   <info>
     <title>Critical Reviews in Environmental Science and Technology</title>
     <title-short>Crit Rev Environ Sci Technol</title-short>
     <id>http://www.zotero.org/styles/critical-reviews-in-environmental-science-and-technology</id>
+    <link href="http://www.zotero.org/styles/critical-reviews-in-environmental-science-and-technology" rel="self"/>
     <link href="http://www.zotero.org/styles/apa" rel="template"/>
     <author>
-      <name>Custom CSL (APA-derived)</name>
+      <name>Custom APA-derived style</name>
     </author>
     <category citation-format="author-date"/>
     <category field="environmental_science"/>
+    <summary>APA 7th based style; outputs publisher place for books/chapters; full https://doi.org/ links.</summary>
     <updated>2025-09-17T00:00:00+00:00</updated>
-    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">
-      This CSL is released under a Creative Commons Attribution-ShareAlike 3.0 license.
-    </rights>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This CSL is released under a Creative Commons Attribution-ShareAlike 3.0 license.</rights>
   </info>
 
-  <!-- Author names -->
+  <!-- ===== Macros ===== -->
+
   <macro name="author">
     <names variable="author">
       <name name-as-sort-order="all" sort-separator=", " initialize-with=". " delimiter=", " delimiter-precedes-last="always" and="&amp;"/>
@@ -28,14 +30,12 @@
     </names>
   </macro>
 
-  <!-- Year -->
   <macro name="issued">
     <date variable="issued">
       <date-part name="year"/>
     </date>
   </macro>
 
-  <!-- Title -->
   <macro name="title">
     <choose>
       <if type="bill book graphic legal_case legislation motion_picture report song thesis" match="any">
@@ -47,12 +47,10 @@
     </choose>
   </macro>
 
-  <!-- Journal -->
   <macro name="container-title">
     <text variable="container-title" font-style="italic"/>
   </macro>
 
-  <!-- Edition -->
   <macro name="edition">
     <choose>
       <if is-numeric="edition">
@@ -67,15 +65,13 @@
     </choose>
   </macro>
 
-  <!-- Publisher with place -->
-  <macro name="publisher">
+  <macro name="publisher-with-place">
     <group delimiter=": ">
       <text variable="publisher-place"/>
       <text variable="publisher"/>
     </group>
   </macro>
 
-  <!-- Volume and issue -->
   <macro name="volume-issue">
     <group delimiter=" ">
       <text variable="volume" font-style="italic"/>
@@ -83,13 +79,11 @@
     </group>
   </macro>
 
-  <!-- Pages -->
   <macro name="pages">
     <text variable="page"/>
   </macro>
 
-  <!-- DOI -->
-  <macro name="doi">
+  <macro name="doi-or-url">
     <choose>
       <if variable="DOI">
         <text variable="DOI" prefix="https://doi.org/"/>
@@ -100,7 +94,7 @@
     </choose>
   </macro>
 
-  <!-- Citation -->
+  <!-- ===== Citation ===== -->
   <citation et-al-min="3" et-al-use-first="1" disambiguate-add-givenname="true" disambiguate-add-year-suffix="true">
     <sort>
       <key macro="author"/>
@@ -112,14 +106,16 @@
           <name form="short" and="&amp;" delimiter=", " initialize-with=". " delimiter-precedes-last="always"/>
         </names>
         <text macro="issued"/>
-        <group prefix=", ">
-          <text variable="locator"/>
-        </group>
+        <choose>
+          <if variable="locator">
+            <text variable="locator" prefix=", "/>
+          </if>
+        </choose>
       </group>
     </layout>
   </citation>
 
-  <!-- Bibliography -->
+  <!-- ===== Bibliography ===== -->
   <bibliography hanging-indent="true" entry-spacing="0" line-spacing="1.2">
     <sort>
       <key macro="author"/>
@@ -141,7 +137,7 @@
               <text macro="volume-issue"/>
               <text macro="pages"/>
             </group>
-            <text macro="doi"/>
+            <text macro="doi-or-url"/>
           </if>
 
           <!-- Book -->
@@ -150,12 +146,12 @@
               <group delimiter=", ">
                 <text macro="edition"/>
               </group>
-              <text macro="publisher"/>
+              <text macro="publisher-with-place"/>
             </group>
-            <text macro="doi" prefix=". "/>
+            <text macro="doi-or-url" prefix=". "/>
           </else-if>
 
-          <!-- Chapter -->
+          <!-- Chapter in book or proceedings -->
           <else-if type="chapter paper-conference" match="any">
             <group delimiter=", ">
               <text term="in" text-case="capitalize-first"/>
@@ -168,32 +164,35 @@
                 <text term="page" form="short"/>
                 <text variable="page"/>
               </group>
-              <text macro="publisher"/>
+              <text macro="publisher-with-place"/>
             </group>
-            <text macro="doi" prefix=". "/>
+            <text macro="doi-or-url" prefix=". "/>
           </else-if>
 
           <!-- Thesis / Report -->
           <else-if type="thesis report" match="any">
             <group delimiter=", ">
               <text variable="genre"/>
-              <text macro="publisher"/>
+              <text macro="publisher-with-place"/>
             </group>
-            <text macro="doi" prefix=". "/>
+            <text macro="doi-or-url" prefix=". "/>
           </else-if>
 
           <!-- Webpage / dataset / others -->
           <else>
             <group delimiter=", ">
               <text macro="container-title"/>
-              <text macro="publisher"/>
+              <text macro="publisher-with-place"/>
             </group>
-            <group>
-              <text macro="doi" prefix=". "/>
-            </group>
+            <text macro="doi-or-url" prefix=". "/>
           </else>
         </choose>
       </group>
     </layout>
   </bibliography>
 </style>
+"""
+path = "/mnt/data/critical-reviews-in-environmental-science-and-technology.csl"
+with open(path, "w", encoding="utf-8") as f:
+    f.write(csl_text)
+print(path)
